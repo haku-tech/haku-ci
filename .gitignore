@@ -1,0 +1,38 @@
+# Flutter/Dart specific
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+
+# IDE specific
+.idea/
+.vscode/
+*.iws
+*.ipr
+
+# macOS specific
+.DS_Store
+
+# Coverage
+coverage/
+
+# Keys and Credentials
+**/android/key.properties
+**/android/app/upload-keystore.jks
+**/android/app/google-services.json
+**/android/app/key.jks
+**/ios/Runner/GoogleService-Info.plist
+**/ios/*.cer
+**/ios/*.mobileprovision
+**/ios/*.p12
+**/ios/*.p8
+**/ios/build/
+**/ios/Pods/
+
+# Environment files
+.env
+.env.*
