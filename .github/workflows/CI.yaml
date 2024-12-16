@@ -23,10 +23,12 @@ jobs:
         uses: futureware-tech/simulator-action@v4
         with:
           model: 'iPhone 15'
-      - name: Show avalible emulators
-        run: flutter emulator
       - name: Install dependencies
         run: flutter pub get
+      # - name: Show avalible emulators
+      #   run: flutter emulator
+      # - name: Update pod
+      #   run: flutter clean && flutter build ios
       - name: == e2e tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
 
@@ -52,7 +54,7 @@ jobs:
           api-level: 29
           arch: x86_64
           profile: Nexus 6
-          script: flutter emulator && flutter doctor && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart 
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d test
 
   # web:
   #   name: Chrome testing

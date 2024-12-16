@@ -22,8 +22,6 @@ void main() {
     
     final List<int> firstPng = await binding.takeScreenshot('first');
     expect(firstPng.isNotEmpty, isTrue);
-
-    print('Screenshot taken!');
   });
 
 }
