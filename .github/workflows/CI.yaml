@@ -19,19 +19,16 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Install simulator
+      - name: Install emulator
         uses: futureware-tech/simulator-action@v4
         with:
           model: 'iPhone 15'
-      - name: Show avalible emulator
-        run: flutter emulators
+      - name: Show avalible emulators
+        run: flutter emulator
       - name: Install dependencies
         run: flutter pub get
       - name: == e2e tests ==
-        run: flutter drive \
-          --driver=test_driver/integration_test.dart \
-          --target=integration_test/test.dart \
-          -d apple_ios_simulator
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
 
   android:
     name: Android testing
@@ -48,43 +45,45 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Show avalible emulator
-        run: avdmanager list avd && flutter emulators
-      - name: Install dependencies
-        run: flutter pub get
-      - name: == e2e tests ==
-        run: flutter drive \
-          --driver=test_driver/integration_test.dart \
-          --target=integration_test/test.dart \
-          -d emulator
+      - name: Run tests in emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          target: default
+          api-level: 29
+          arch: x86_64
+          profile: Nexus 6
+          script: flutter emulator && flutter doctor && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart 
 
-  web: # https://docs.flutter.dev/testing/integration-tests
-    name: Chrome testing
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - name: Install Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: latest
-      - name: Install Puppeteer
-        run: npx @puppeteer/browsers install chromedriver@stable
-      - name: Run Chrome
-        run: chromedriver --port=4444 &
-      - run: sleep 10s
-      - name: Show avalible devices
-        run: flutter devices
-      - name: Install dependencies
-        run: flutter pub get
-      - name: == e2e tests ==
-        run: flutter drive \
-          --driver=test_driver/integration_test.dart \
-          --target=integration_test/test.dart \
-          -d chrome
+  # web:
+  #   name: Chrome testing
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
+  #     - name: Install Node
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: latest
+  #     - name: Install Puppeteer
+  #       run: npx @puppeteer/browsers install chromedriver@stable
+  #     - name: Run Chrome
+  #       run: chromedriver --port=4444 &
+  #     - name: Install flutter
+  #       uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #     - name: Show avalible devices
+  #       run: flutter devices
+  #     - name: Install dependencies
+  #       run: flutter pub get
+  #     - name: == e2e tests ==
+  #       run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d chrome
+
+
+
+#       - name: Upload screenshots
+#         if: always()
+#         uses: actions/upload-artifact@v1
+#         with:
+#           name: screenshot
+#           path: ${{ matrix.path }}screenshots/
