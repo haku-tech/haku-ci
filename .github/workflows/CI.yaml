@@ -23,8 +23,8 @@ jobs:
         uses: futureware-tech/simulator-action@v4
         with:
           model: 'iPhone 15'
-      - name: Choose project
-        run: cd canvas-gfx
+      # - name: Choose project
+      #   run: cd canvas-gfx
       - name: Install dependencies
         run: flutter pub get
       - name: == Integraion tests ==
@@ -52,8 +52,8 @@ jobs:
           java-version: '21'
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-      - name: Choose project
-        run: cd canvas-gfx
+      # - name: Choose project
+      #   run: cd canvas-gfx
       - name: == Integraion tests ==
         uses: reactivecircus/android-emulator-runner@v2
         with:
