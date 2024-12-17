@@ -23,13 +23,11 @@ jobs:
         uses: futureware-tech/simulator-action@v4
         with:
           model: 'iPhone 15'
+      - name: Choose project
+        run: cd canvas-gfx
       - name: Install dependencies
-        run: flutter pub get
-      # - name: Show avalible emulators
-      #   run: flutter emulator
-      # - name: Update pod
-      #   run: flutter clean && flutter build ios
-      - name: == e2e tests ==
+        run: flutter config --no-cli-animations && flutter pub get
+      - name: == Integraion tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
 
   android:
@@ -41,20 +39,29 @@ jobs:
       - name: Install flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          channel: beta
       - name: Enable KVM for GPU support
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run tests in emulator
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Choose project
+        run: cd canvas-gfx
+      - name: == Integraion tests ==
         uses: reactivecircus/android-emulator-runner@v2
         with:
           target: default
           api-level: 29
           arch: x86_64
           profile: Nexus 6
-          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d test
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
 
   # web:
   #   name: Chrome testing
@@ -81,6 +88,11 @@ jobs:
   #     - name: == e2e tests ==
   #       run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d chrome
 
+
+#flutter clean && flutter build ios
+
+#gpu: emulator -gpu host && emulator -accel on
+#resolution: https://github.com/actions/runner-images/issues/6152#issuecomment-1243718140
 
 
 #       - name: Upload screenshots
