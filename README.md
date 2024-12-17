@@ -2,8 +2,8 @@
 
 ## Roadmap
 
-- [x] ffi-gfx
-- [ ] canvas-gfx
+- [x] canvas-gfx
+- [ ] ffi-gfx
 
 ## Usage
 

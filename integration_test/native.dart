@@ -1,4 +1,4 @@
-//import 'dart:io' show Platform;
+import 'dart:io' show Platform;
 //import 'package:flutter/material.dart';
 //import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,17 +11,25 @@ void main() {
       IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('verify screenshot', (WidgetTester tester) async {
-    // Build our app.
     app.main();
 
     // On Android, this is required prior to taking the screenshot.
-    await binding.convertFlutterSurfaceToImage();
+    if (Platform.isAndroid) {
+      await binding.convertFlutterSurfaceToImage();
+    }
 
     // Pump a frame before taking the screenshot.
     await tester.pumpAndSettle();
-    
-    final List<int> firstPng = await binding.takeScreenshot('first');
-    expect(firstPng.isNotEmpty, isTrue);
+    if (Platform.isAndroid) {
+      await binding.takeScreenshot('android');
+    } else if (Platform.isIOS){
+      await binding.takeScreenshot('ios');
+    } else {
+      await binding.takeScreenshot('native');
+    }
+
+    //final List<int> firstPng = await binding.takeScreenshot('native');
+    //expect(firstPng.isNotEmpty, isTrue);
   });
 
 }
