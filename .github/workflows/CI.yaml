@@ -26,7 +26,7 @@ jobs:
       - name: Choose project
         run: cd canvas-gfx
       - name: Install dependencies
-        run: flutter config --no-cli-animations && flutter pub get
+        run: flutter pub get
       - name: == Integraion tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
 
@@ -81,8 +81,8 @@ jobs:
   #       uses: subosito/flutter-action@v2
   #       with:
   #         channel: stable
-  #     - name: Show avalible devices
-  #       run: flutter devices
+  #     - name: Choose project
+  #       run: cd canvas-gfx
   #     - name: Install dependencies
   #       run: flutter pub get
   #     - name: == e2e tests ==

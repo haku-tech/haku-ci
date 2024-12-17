@@ -1,4 +1,4 @@
-name: ffi-gfx
+name: ffi_gfx
 description: "This is an example of ffi graphics and integraion tests"
 publish_to: 'none'
 version: 0.0.1
