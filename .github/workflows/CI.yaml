@@ -9,65 +9,62 @@ on:
       - 'docs/**'
 
 jobs:
-  # ios:
-  #   name: iOS testing
-  #   runs-on: macos-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #     - name: Install emulator
-  #       uses: futureware-tech/simulator-action@v4
-  #       with:
-  #         model: 'iPhone 15'
-  #     - name: Install flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #     - name: Install dependencies
-  #       run: flutter pub get
-  #     - name: == Integraion tests ==
-  #       run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15' --keep-app-running
-  #     - name: == Upload screenshots ==
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: ios
-  #         path: screenshots/
+  ios:
+    name: iOS testing
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install emulator
+        uses: futureware-tech/simulator-action@v4
+        with:
+          model: 'iPhone 15'
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        run: flutter pub get
+      - name: == Integraion tests ==
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15' --keep-app-running
+      - name: == Upload screenshots ==
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: screenshots/
 
-  # android:
-  #   #2do:
-  #   # [] resolution: https://github.com/actions/runner-images/issues/6152#issuecomment-1243718140
-  #   name: Android testing
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #     - name: Install Java
-  #       uses: actions/setup-java@v4
-  #       with:
-  #         distribution: 'zulu'
-  #         java-version: '17'
-  #     - name: Install flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #     - name: Install dependencies
-  #       run: flutter pub get
-  #     - name: Setup Android SDK
-  #       uses: android-actions/setup-android@v3
-  #     - name: Dirtyfix (2do remove)
-  #       run: rm -r android && flutter create --platforms=android . && flutter pub outdated
-  #     - name: == Integraion tests ==
-  #       uses: reactivecircus/android-emulator-runner@v2
-  #       with:
-  #         api-level: 21
-  #         arch: x86_64
-  #         target: default
-  #         script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator --keep-app-running
-  #     - name: == Upload screenshots ==
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: android
-  #         path: screenshots/
+  android:
+    #2do: resolution https://github.com/actions/runner-images/issues/6152#issuecomment-1243718140
+    name: Android testing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: == Integraion tests ==
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 21
+          arch: x86_64
+          target: default
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator --keep-app-running
+      - name: == Upload screenshots ==
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: screenshots/
 
   web:
     name: Chrome testing
