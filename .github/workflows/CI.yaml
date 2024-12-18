@@ -24,7 +24,7 @@ jobs:
         with:
           channel: stable
       - name: == Integraion tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15' --keep-app-running
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
@@ -55,7 +55,7 @@ jobs:
           api-level: 21
           arch: x86_64
           target: default
-          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator --keep-app-running
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:

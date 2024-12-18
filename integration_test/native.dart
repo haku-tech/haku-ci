@@ -15,9 +15,8 @@ void main() {
     // On Android, this is required prior to taking the screenshot.
     if (Platform.isAndroid) {
       await binding.convertFlutterSurfaceToImage();
+      await tester.pump(Duration(seconds: 15));
     }
-
-    //await tester.pump(Duration(seconds: 30));
 
     // Pump a frame before taking the screenshot.
     await tester.pumpAndSettle();
@@ -29,7 +28,9 @@ void main() {
       await binding.takeScreenshot('native');
     }
 
-    //await tester.pump(Duration(seconds: 1));
+    if (Platform.isAndroid) {
+      await tester.pump(Duration(seconds: 1));
+    }
   });
 
 }
