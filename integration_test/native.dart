@@ -11,23 +11,24 @@ void main() {
 
   testWidgets('want screenshot', (WidgetTester tester) async {
     app.main();
-
-    // On Android, this is required prior to taking the screenshot.
+    
     if (Platform.isAndroid) {
       await binding.convertFlutterSurfaceToImage();
-      await tester.pump(Duration(seconds: 15));
     }
+    
+    await tester.pumpAndSettle();             // first frame
+    await tester.pump(Duration(seconds: 25)); // download timeout
+    await tester.pumpAndSettle();             // push frame
+    await tester.pump(Duration(seconds: 2));  // rendering timeout
 
-    // Pump a frame before taking the screenshot.
-    await tester.pumpAndSettle();
     if (Platform.isAndroid) {
       await binding.takeScreenshot('android');
     } else if (Platform.isIOS){
       await binding.takeScreenshot('ios');
     } else {
-      await binding.takeScreenshot('native');
+      await binding.takeScreenshot('PC');
     }
-
+    
     if (Platform.isAndroid) {
       await tester.pump(Duration(seconds: 1));
     }

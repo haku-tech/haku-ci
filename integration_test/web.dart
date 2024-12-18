@@ -11,17 +11,16 @@ void main() {
   testWidgets('want screenshot', (WidgetTester tester) async {
     app.main();
 
+    await binding.convertFlutterSurfaceToImage();
+
     // iPhone 15: (393px × 852px) * 3 = 1179px × 2556px
-    //await tester.binding.setSurfaceSize(const Size(1179, 2556));
+    // await tester.binding.setSurfaceSize(const Size(1179, 2556));
 
-    // Wait for load
-    await tester.pump(Duration(seconds: 15));
+    await tester.pumpAndSettle();             // first frame
+    await tester.pump(Duration(seconds: 15)); // load timeout
+    await tester.pumpAndSettle();             // push frame
+    await tester.pump(Duration(seconds: 1));  // rendering timeout
 
-    // Trigger a frame.
-    await tester.pumpAndSettle();
     await binding.takeScreenshot('web');
-
-    // Wait before leave
-    await tester.pump(Duration(seconds: 1));
   });
 }

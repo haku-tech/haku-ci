@@ -2,10 +2,11 @@
 
 ## Roadmap
 
-- [x] add emulators
-- [x] add screenshots
+- [x] emulators
+- [x] screenshots
+- [x] same image
+- [ ] same size
 - [ ] comparator
-- [ ] optimize
 
 ## Usage
 
@@ -13,3 +14,11 @@
 * copy /test_driver/ and /integration_test/ to your project
 * install dependencies `flutter pub add integration_test --sdk flutter --dev`
 * adjust tests to your project
+
+## Development
+
+```
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d mobile
+
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d chrome
+```
