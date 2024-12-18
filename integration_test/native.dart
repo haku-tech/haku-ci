@@ -7,11 +7,11 @@ import 'package:integration_test/integration_test.dart';
 import 'package:example/main.dart' as app;
 
 void main() {
-  final IntegrationTestWidgetsFlutterBinding binding =
-      IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('verify screenshot', (WidgetTester tester) async {
+  testWidgets('want screenshot', (WidgetTester tester) async {
     app.main();
+    await tester.pump(Duration(seconds: 30));
 
     // On Android, this is required prior to taking the screenshot.
     if (Platform.isAndroid) {
@@ -28,8 +28,8 @@ void main() {
       await binding.takeScreenshot('native');
     }
 
-    //final List<int> firstPng = await binding.takeScreenshot('native');
-    //expect(firstPng.isNotEmpty, isTrue);
+    // Wait before leave
+    await tester.pump(Duration(seconds: 1));
   });
 
 }

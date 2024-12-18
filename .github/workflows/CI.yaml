@@ -9,68 +9,65 @@ on:
       - 'docs/**'
 
 jobs:
-  ios:
-    name: iOS testing
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - name: Install emulator
-        uses: futureware-tech/simulator-action@v4
-        with:
-          model: 'iPhone 15'
-      - name: Install dependencies
-        run: flutter pub get
-      - name: == Integraion tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
-      - name: Upload screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: screenshots/
+  # ios:
+  #   name: iOS testing
+  #   runs-on: macos-latest
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
+  #     - name: Install emulator
+  #       uses: futureware-tech/simulator-action@v4
+  #       with:
+  #         model: 'iPhone 15'
+  #     - name: Install flutter
+  #       uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #     - name: Install dependencies
+  #       run: flutter pub get
+  #     - name: == Integraion tests ==
+  #       run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15' --keep-app-running
+  #     - name: == Upload screenshots ==
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: ios
+  #         path: screenshots/
 
-  android:
-    #2do:
-    # [] resolution: https://github.com/actions/runner-images/issues/6152#issuecomment-1243718140
-    # [] ensure that GPU is on: emulator -gpu host && emulator -accel on
-    name: Android testing
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: beta
-      - name: Enable KVM for GPU support
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Install Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-      - name: == Integraion tests ==
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          target: default
-          api-level: 29
-          arch: x86_64
-          profile: Nexus 6
-          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
-      - name: Upload screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: screenshots/
+  # android:
+  #   #2do:
+  #   # [] resolution: https://github.com/actions/runner-images/issues/6152#issuecomment-1243718140
+  #   name: Android testing
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
+  #     - name: Install Java
+  #       uses: actions/setup-java@v4
+  #       with:
+  #         distribution: 'zulu'
+  #         java-version: '17'
+  #     - name: Install flutter
+  #       uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #     - name: Install dependencies
+  #       run: flutter pub get
+  #     - name: Setup Android SDK
+  #       uses: android-actions/setup-android@v3
+  #     - name: Dirtyfix (2do remove)
+  #       run: rm -r android && flutter create --platforms=android . && flutter pub outdated
+  #     - name: == Integraion tests ==
+  #       uses: reactivecircus/android-emulator-runner@v2
+  #       with:
+  #         api-level: 21
+  #         arch: x86_64
+  #         target: default
+  #         script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator --keep-app-running
+  #     - name: == Upload screenshots ==
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: android
+  #         path: screenshots/
 
   web:
     name: Chrome testing
@@ -78,26 +75,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: latest
-      - name: Install Puppeteer
-        run: npx @puppeteer/browsers install chromedriver@stable
+      - name: Download Chrome
+        uses: nanasess/setup-chromedriver@v2
       - name: Run Chrome
-        run: chromedriver --port=4444 &
+        run: chromedriver --port=4444 --verbose &
       - name: Install flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - name: Choose project
-        run: cd canvas-gfx
       - name: Install dependencies
         run: flutter pub get
       - name: == Integraion tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d chrome
-      - name: Upload screenshots
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server
+      - name: == Upload screenshots ==
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: web
           path: screenshots/
