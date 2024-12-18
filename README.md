@@ -4,7 +4,8 @@
 
 - [x] add emulators
 - [x] add screenshots
-- [ ] make
+- [ ] comparator
+- [ ] optimize
 
 ## Usage
 
