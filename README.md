@@ -1,9 +1,10 @@
-# continuus-integration
+# haku-ci
 
 ## Roadmap
 
-- [x] canvas-gfx
-- [ ] ffi-gfx
+- [x] add emulators
+- [x] add screenshots
+- [ ] make
 
 ## Usage
 
