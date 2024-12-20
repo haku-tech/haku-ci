@@ -5,8 +5,8 @@
 - [x] emulators
 - [x] screenshots
 - [x] same image
-- [ ] same size
-- [ ] comparator
+- [x] comparator (pixelmatch)
+- [ ] same size (web, avd.ini) 1179x2556@3 393×852@1 
 
 ## Usage
 
@@ -20,5 +20,7 @@
 ```
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d mobile
 
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d chrome
+npx chromedriver --port=4444 --verbose &
+
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server
 ```

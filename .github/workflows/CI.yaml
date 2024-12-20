@@ -32,7 +32,6 @@ jobs:
           path: screenshots/
 
   android:
-    #2do: resolution https://github.com/actions/runner-images/issues/6152#issuecomment-1243718140
     name: Android testing
     runs-on: ubuntu-latest
     steps:
@@ -42,6 +41,11 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Enable linux KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Get AVD cache
         uses: actions/cache@v4
         id: avd-cache
@@ -49,25 +53,26 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-21
+          key: api-21-pixel-6
       - name: Create AVD for cache
         if: steps.avd-cache.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          force-avd-creation: true
           api-level: 21
-          arch: x86_64
-          target: default
-          emulator-options: -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: pixel_6
+          emulator-options: -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
           script: echo "Generated AVD snapshot for caching."
       - name: == Integraion tests ==
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          force-avd-creation: false
           api-level: 21
-          arch: x86_64
-          target: default
-          emulator-options: -no-snapshot-save -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
+          # issue: https://github.com/ReactiveCircus/android-emulator-runner/issues/200
+          # sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
+          # sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
+          # sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
@@ -84,13 +89,13 @@ jobs:
       - name: Download Chrome
         uses: nanasess/setup-chromedriver@v2
       - name: Run Chrome
-        run: chromedriver --port=4444 --verbose &
+        run: chromedriver --port=4444 &
       - name: Install flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
       - name: == Integraion tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393,852 #issue:https://github.com/flutter/flutter/issues/136109
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:

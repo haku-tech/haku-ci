@@ -14,10 +14,11 @@ void main() {
     
     if (Platform.isAndroid) {
       await binding.convertFlutterSurfaceToImage();
+    } else {
+      await tester.pumpAndSettle();           // first frame
     }
     
-    await tester.pumpAndSettle();             // first frame
-    await tester.pump(Duration(seconds: 25)); // download timeout
+    await tester.pump(Duration(seconds: Platform.isAndroid ? 40 : 20)); // download timeout
     await tester.pumpAndSettle();             // push frame
     await tester.pump(Duration(seconds: 2));  // rendering timeout
 

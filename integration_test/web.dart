@@ -9,12 +9,14 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('want screenshot', (WidgetTester tester) async {
+
+    // issue: https://github.com/flutter/flutter/issues/136109
+    // iPhone 15: (393px × 852px) * 3 = 1179px × 2556px
+    await binding.setSurfaceSize(Size(393,852));
+
     app.main();
 
     await binding.convertFlutterSurfaceToImage();
-
-    // iPhone 15: (393px × 852px) * 3 = 1179px × 2556px
-    // await tester.binding.setSurfaceSize(const Size(1179, 2556));
 
     await tester.pumpAndSettle();             // first frame
     await tester.pump(Duration(seconds: 15)); // load timeout
