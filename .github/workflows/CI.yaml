@@ -105,7 +105,7 @@ jobs:
         run: |
           cd ${{ env.FLUTTER_ROOT }}
           git apply ~/work/haku-ci/haku-ci/flutter-patch.diff
-          /flutter pub cache clean -f
+          flutter pub cache clean -f
           flutter pub upgrade
       - name: == Integraion tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
