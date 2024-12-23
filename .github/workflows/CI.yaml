@@ -103,6 +103,7 @@ jobs:
           cd ${{ env.FLUTTER_ROOT }}
           git apply ~/work/haku-ci/haku-ci/flutter-patch.diff
           git status
+          cd ~/work/haku-ci/haku-ci
           flutter pub cache clean -f
           flutter pub get
       - name: == Integraion tests ==
