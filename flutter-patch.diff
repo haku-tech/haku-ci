@@ -1,5 +1,5 @@
 diff --git a/packages/flutter_tools/lib/src/commands/drive.dart b/packages/flutter_tools/lib/src/commands/drive.dart
-index 4921ccc428..416b3d7352 100644
+index 4921ccc428..4ed7d3d467 100644
 --- a/packages/flutter_tools/lib/src/commands/drive.dart
 +++ b/packages/flutter_tools/lib/src/commands/drive.dart
 @@ -121,10 +121,10 @@ class DriveCommand extends RunCommandBase {
@@ -25,10 +25,10 @@ index 4921ccc428..416b3d7352 100644
          driverPort: stringArg('driver-port') != null
            ? int.tryParse(stringArg('driver-port')!)
 diff --git a/packages/flutter_tools/lib/src/drive/web_driver_service.dart b/packages/flutter_tools/lib/src/drive/web_driver_service.dart
-index a0b5c7296a..b3583ae2b5 100644
+index 4a0c591436..e4cc868bca 100644
 --- a/packages/flutter_tools/lib/src/drive/web_driver_service.dart
 +++ b/packages/flutter_tools/lib/src/drive/web_driver_service.dart
-@@ -155,6 +155,37 @@ class WebDriverService extends DriverService {
+@@ -153,6 +153,37 @@ class WebDriverService extends DriverService {
    }) async {
      late async_io.WebDriver webDriver;
      final Browser browser = Browser.fromCliName(browserName);
@@ -66,7 +66,7 @@ index a0b5c7296a..b3583ae2b5 100644
      try {
        webDriver = await async_io.createDriver(
          uri: Uri.parse('http://localhost:$driverPort/'),
-@@ -163,6 +194,7 @@ class WebDriverService extends DriverService {
+@@ -161,6 +192,7 @@ class WebDriverService extends DriverService {
            headless,
            webBrowserFlags: webBrowserFlags,
            chromeBinary: chromeBinary,
@@ -74,7 +74,7 @@ index a0b5c7296a..b3583ae2b5 100644
          ),
        );
      } on SocketException catch (error) {
-@@ -175,21 +207,10 @@ class WebDriverService extends DriverService {
+@@ -173,21 +205,10 @@ class WebDriverService extends DriverService {
        );
      }
  
@@ -98,7 +98,7 @@ index a0b5c7296a..b3583ae2b5 100644
      }
      final int result = await _processUtils.stream(<String>[
        _dartSdkPath,
-@@ -283,6 +304,7 @@ Map<String, dynamic> getDesiredCapabilities(
+@@ -281,6 +302,7 @@ Map<String, dynamic> getDesiredCapabilities(
    bool? headless, {
    List<String> webBrowserFlags = const <String>[],
    String? chromeBinary,
@@ -106,7 +106,7 @@ index a0b5c7296a..b3583ae2b5 100644
  }) =>
      switch (browser) {
        Browser.chrome => <String, dynamic>{
-@@ -293,7 +315,6 @@ Map<String, dynamic> getDesiredCapabilities(
+@@ -291,7 +313,6 @@ Map<String, dynamic> getDesiredCapabilities(
              async_io.LogType.performance: 'ALL',
            },
            'goog:chromeOptions': <String, dynamic>{
@@ -114,7 +114,7 @@ index a0b5c7296a..b3583ae2b5 100644
              'w3c': true,
              'args': <String>[
                '--bwsi',
-@@ -313,6 +334,8 @@ Map<String, dynamic> getDesiredCapabilities(
+@@ -311,6 +332,8 @@ Map<String, dynamic> getDesiredCapabilities(
                    'v8,blink.console,benchmark,blink,'
                    'blink.user_timing',
              },

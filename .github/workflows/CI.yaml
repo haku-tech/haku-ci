@@ -46,6 +46,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          npm i @actions/core
       - name: Get AVD cache
         uses: actions/cache@v4
         id: avd-cache
@@ -53,17 +54,17 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: api-21-pixel-6
+          key: api-21-pixel-4
       - name: Create AVD for cache
         if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: munrocket/resizable-android-emulator
+        uses: munrocket/resizable-android-emulator@v0
         with:
           api-level: 21
-          profile: pixel_6
+          profile: pixel_4
           emulator-options: -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
           script: echo "Generated AVD snapshot for caching."
       - name: == Integraion tests ==
-        uses: munrocket/resizable-android-emulator
+        uses: munrocket/resizable-android-emulator@v0
         with:
           api-level: 21
           profile: pixel_6
@@ -96,8 +97,8 @@ jobs:
           channel: stable
       - name: Patch flutter #PR: https://github.com/flutter/flutter/pull/160678
         run: |
-          cd ${{ env.FLUTTER_ROOT }}
-          curl https://patch-diff.githubusercontent.com/raw/flutter/flutter/pull/160678.patch | git apply
+          pwd && cd ${{ env.FLUTTER_ROOT }}
+          git apply ~/haku-ci/flutter-patch.diff
           git status && cd ~/
       - name: == Integraion tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
