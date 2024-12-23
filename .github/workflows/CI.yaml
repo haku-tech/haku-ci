@@ -104,8 +104,7 @@ jobs:
         run: |
           cd ${{ env.FLUTTER_ROOT }}
           git apply ~/work/haku-ci/haku-ci/flutter-patch.diff
-          cd ${{ env.FLUTTER_ROOT }}/packages/flutter_tools
-          flutter pub get
+          cd packages/flutter_tools && flutter pub get
       - name: == Integraion tests ==
         run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
       - name: Upload screenshots
