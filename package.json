@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "cd": "chromedriver --port=4444"
+  },
+  "dependencies": {
+    "chromedriver": "^131.0.4",
+    "selenium-webdriver": "^4.27.0"
+  }
+}

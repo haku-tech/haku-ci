@@ -2,11 +2,13 @@
 
 ## Roadmap
 
+- [x] diff comparator
 - [x] emulators
-- [x] screenshots
-- [x] same image
-- [x] comparator (pixelmatch)
-- [ ] same size (web, avd.ini) 1179x2556@3 393×852@1 
+- [x] screenshot maker
+- [x] same rendered image
+- [x] fix web resize (https://github.com/flutter/flutter/issues/136109)
+- [ ] fix android resize (https://github.com/ReactiveCircus/android-emulator-runner/issues/200)
+- [ ] same size 393x852@1 1179x2556@3
 
 ## Usage
 
@@ -20,7 +22,7 @@
 ```
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d mobile
 
-npx chromedriver --port=4444 --verbose &
+npx chromedriver --port=4444 &
 
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server  --browser-dimension=393x852@3
 ```

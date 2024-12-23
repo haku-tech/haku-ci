@@ -1,0 +1,125 @@
+diff --git a/packages/flutter_tools/lib/src/commands/drive.dart b/packages/flutter_tools/lib/src/commands/drive.dart
+index 4921ccc428..416b3d7352 100644
+--- a/packages/flutter_tools/lib/src/commands/drive.dart
++++ b/packages/flutter_tools/lib/src/commands/drive.dart
+@@ -121,10 +121,10 @@ class DriveCommand extends RunCommandBase {
+         allowedHelp: CliEnum.allowedHelp(Browser.values),
+       )
+       ..addOption('browser-dimension',
+-        defaultsTo: '1600,1024',
++        defaultsTo: '1600x1024',
+         help: 'The dimension of the browser when running a Flutter Web test. '
+               'This will affect screenshot and all offset-related actions.',
+-        valueHelp: 'width,height',
++        valueHelp: '1600x1024[@1]',
+       )
+       ..addFlag('android-emulator',
+         defaultsTo: true,
+@@ -313,7 +313,7 @@ class DriveCommand extends RunCommandBase {
+         chromeBinary: stringArg('chrome-binary'),
+         headless: boolArg('headless'),
+         webBrowserFlags: stringsArg(FlutterOptions.kWebBrowserFlag),
+-        browserDimension: stringArg('browser-dimension')!.split(','),
++        browserDimension: stringArg('browser-dimension')!.split(RegExp(r'[,x@]')),
+         browserName: stringArg('browser-name'),
+         driverPort: stringArg('driver-port') != null
+           ? int.tryParse(stringArg('driver-port')!)
+diff --git a/packages/flutter_tools/lib/src/drive/web_driver_service.dart b/packages/flutter_tools/lib/src/drive/web_driver_service.dart
+index a0b5c7296a..b3583ae2b5 100644
+--- a/packages/flutter_tools/lib/src/drive/web_driver_service.dart
++++ b/packages/flutter_tools/lib/src/drive/web_driver_service.dart
+@@ -155,6 +155,37 @@ class WebDriverService extends DriverService {
+   }) async {
+     late async_io.WebDriver webDriver;
+     final Browser browser = Browser.fromCliName(browserName);
++    final bool isAndroidChrome = browser == Browser.androidChrome;
++    late int width;
++    late int height;
++    Map<String, dynamic>? mobileEmulation;
++
++    // Do not resize Android Chrome browser.
++    // For PC Chrome use mobileEmulation if dpr is provided.
++    if (!isAndroidChrome && browserDimension != null) {
++      try {
++        final int len = browserDimension.length;
++        if (len != 2 && len != 3) {
++          throw const FormatException();
++        }
++        width = int.parse(browserDimension[0]);
++        height = int.parse(browserDimension[1]);
++        if (len == 3) {
++          mobileEmulation = <String, dynamic>{
++            'deviceMetrics': <String, dynamic>{
++              'width': width,
++              'height': height,
++              'pixelRatio': double.parse(browserDimension[2]),
++            },
++            'userAgent': 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 '
++                '(KHTML, like Gecko) Chrome/131.0.6778.200 Mobile Safari/537.36',
++          };
++        }
++      } on FormatException {
++        throwToolExit('Browser dimension is invalid. Try --browser-dimension=1600x1024[@1]');
++      }
++    }
++
+     try {
+       webDriver = await async_io.createDriver(
+         uri: Uri.parse('http://localhost:$driverPort/'),
+@@ -163,6 +194,7 @@ class WebDriverService extends DriverService {
+           headless,
+           webBrowserFlags: webBrowserFlags,
+           chromeBinary: chromeBinary,
++          mobileEmulation: mobileEmulation,
+         ),
+       );
+     } on SocketException catch (error) {
+@@ -175,21 +207,10 @@ class WebDriverService extends DriverService {
+       );
+     }
+ 
+-    final bool isAndroidChrome = browser == Browser.androidChrome;
+-    // Do not set the window size for android chrome browser.
+-    if (!isAndroidChrome) {
+-      assert(browserDimension!.length == 2);
+-      late int x;
+-      late int y;
+-      try {
+-        x = int.parse(browserDimension![0]);
+-        y = int.parse(browserDimension[1]);
+-      } on FormatException catch (ex) {
+-        throwToolExit('Dimension provided to --browser-dimension is invalid: $ex');
+-      }
++    if (!isAndroidChrome && browserDimension != null) {
+       final async_io.Window window = await webDriver.window;
+       await window.setLocation(const math.Point<int>(0, 0));
+-      await window.setSize(math.Rectangle<int>(0, 0, x, y));
++      await window.setSize(math.Rectangle<int>(0, 0, width, height));
+     }
+     final int result = await _processUtils.stream(<String>[
+       _dartSdkPath,
+@@ -283,6 +304,7 @@ Map<String, dynamic> getDesiredCapabilities(
+   bool? headless, {
+   List<String> webBrowserFlags = const <String>[],
+   String? chromeBinary,
++  Map<String, dynamic>? mobileEmulation,
+ }) =>
+     switch (browser) {
+       Browser.chrome => <String, dynamic>{
+@@ -293,7 +315,6 @@ Map<String, dynamic> getDesiredCapabilities(
+             async_io.LogType.performance: 'ALL',
+           },
+           'goog:chromeOptions': <String, dynamic>{
+-            if (chromeBinary != null) 'binary': chromeBinary,
+             'w3c': true,
+             'args': <String>[
+               '--bwsi',
+@@ -313,6 +334,8 @@ Map<String, dynamic> getDesiredCapabilities(
+                   'v8,blink.console,benchmark,blink,'
+                   'blink.user_timing',
+             },
++            if (chromeBinary != null) 'binary': chromeBinary,
++            if (mobileEmulation != null) 'mobileEmulation': mobileEmulation,
+           },
+         },
+       Browser.firefox => <String, dynamic>{
