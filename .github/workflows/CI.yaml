@@ -106,13 +106,8 @@ jobs:
           cd ${{ env.FLUTTER_ROOT }}
           git apply ~/work/haku-ci/haku-ci/flutter-patch.diff
           flutter pub cache clean -f
-          rm -rf ~/.pub-cache
-          rm -rf ~/work/.pub-cache
-          rm -rf ~/work/haku-ci/.pub-cache
-          rm -rf ~/.cache
-          rm -rf ~/work/.cache
-          rm -rf ~/work/haku-ci/.cache
           cd ~/work/haku-ci/haku-ci
+          flutter clean
       - name: == Integraion tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
       - name: Upload screenshots
