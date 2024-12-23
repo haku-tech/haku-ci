@@ -100,15 +100,14 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
       - name: Patch flutter #PR: https://github.com/flutter/flutter/pull/160678
         run: |
           cd ${{ env.FLUTTER_ROOT }}
           git apply ~/work/haku-ci/haku-ci/flutter-patch.diff
-          cd ~/work/haku-ci/haku-ci
-          flutter-dev pub get
+          cd ${{ env.FLUTTER_ROOT }}/packages/flutter_tools
+          flutter pub get
       - name: == Integraion tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
+        run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
