@@ -47,28 +47,28 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           npm i @actions/core
-      - name: Get AVD cache
-        uses: actions/cache@v4
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: api-21-pixel-4
-      - name: Create AVD for cache
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: munrocket/resizable-android-emulator@v0
-        with:
-          api-level: 21
-          profile: pixel_4
-          emulator-options: -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
-          script: echo "Generated AVD snapshot for caching."
+      # - name: Get AVD cache
+      #   uses: actions/cache@v4
+      #   id: avd-cache
+      #   with:
+      #     path: |
+      #       ~/.android/avd/*
+      #       ~/.android/adb*
+      #     key: api-21-pixel-4
+      # - name: Create AVD for cache
+      #   if: steps.avd-cache.outputs.cache-hit != 'true'
+      #   uses: munrocket/resizable-android-emulator@v0
+      #   with:
+      #     api-level: 21
+      #     profile: pixel_4
+      #     emulator-options: -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
+      #     script: echo "Generated AVD snapshot for caching."
       - name: == Integraion tests ==
         uses: munrocket/resizable-android-emulator@v0
         with:
           api-level: 21
           profile: pixel_6
-          force-avd-creation: false
+          #force-avd-creation: false
           emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
           # issue: https://github.com/ReactiveCircus/android-emulator-runner/issues/200
           # sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
@@ -99,7 +99,8 @@ jobs:
         run: |
           cd ${{ env.FLUTTER_ROOT }}
           git apply ~/work/haku-ci/haku-ci/flutter-patch.diff
-          git status && cd ~/work/haku-ci/haku-ci
+          rm -rf ~/.pub-cache
+          cd ~/work/haku-ci/haku-ci
       - name: == Integraion tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
       - name: Upload screenshots
