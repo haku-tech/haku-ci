@@ -150,10 +150,10 @@ packages:
     dependency: transitive
     description:
       name: lints
-      sha256: "4a16b3f03741e1252fda5de3ce712666d010ba2122f8e912c94f9f7b90e1a4c3"
+      sha256: c35bb79562d980e9a453fc715854e1ed39e24e7d0297a880ef54e17f9874a9d7
       url: "https://pub.dev"
     source: hosted
-    version: "5.1.0"
+    version: "5.1.1"
   matcher:
     dependency: transitive
     description:
@@ -186,6 +186,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
+  pixelmatch:
+    dependency: "direct dev"
+    description:
+      name: pixelmatch
+      sha256: "18f3189057107ce51decf06d2a6b3c6492d482f9629f844249f29f97b66a0b64"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.2"
   platform:
     dependency: transitive
     description:
@@ -344,5 +352,5 @@ packages:
     source: hosted
     version: "3.16.3"
 sdks:
-  dart: ">=3.6.0-0 <4.0.0"
+  dart: ">=3.6.0 <4.0.0"
   flutter: ">=3.24.0"

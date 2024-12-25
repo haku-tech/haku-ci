@@ -7,8 +7,9 @@
 - [x] screenshot maker
 - [x] same rendered image
 - [x] fix web resize (https://github.com/flutter/flutter/issues/136109)
+- [x] apply patch
 - [ ] fix android resize (https://github.com/ReactiveCircus/android-emulator-runner/issues/200)
-- [ ] same size 393x852@1 1179x2556@3
+- [ ] comparison
 
 ## Usage
 

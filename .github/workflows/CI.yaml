@@ -41,7 +41,7 @@ jobs:
   #     - name: Install flutter
   #       uses: subosito/flutter-action@v2
   #       with:
-  #         channel: stabl
+  #         channel: stable
   #         cache: true
   #     - name: Enable linux KVM
   #       run: |
@@ -49,22 +49,6 @@ jobs:
   #         sudo udevadm control --reload-rules
   #         sudo udevadm trigger --name-match=kvm
   #         npm i @actions/core
-  #     # - name: Get AVD cache
-  #     #   uses: actions/cache@v4
-  #     #   id: avd-cache
-  #     #   with:
-  #     #     path: |
-  #     #       ~/.android/avd/*
-  #     #       ~/.android/adb*
-  #     #     key: api-21-pixel-4
-  #     # - name: Create AVD for cache
-  #     #   if: steps.avd-cache.outputs.cache-hit != 'true'
-  #     #   uses: munrocket/resizable-android-emulator@v0
-  #     #   with:
-  #     #     api-level: 21
-  #     #     profile: pixel_4
-  #     #     emulator-options: -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
-  #     #     script: echo "Generated AVD snapshot for caching."
   #     - uses: actions/setup-node@v4
   #       with:
   #         node-version: latest
@@ -73,7 +57,6 @@ jobs:
   #       with:
   #         api-level: 21
   #         profile: pixel_6
-  #         #force-avd-creation: false
   #         emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
   #         # issue: https://github.com/ReactiveCircus/android-emulator-runner/issues/200
   #         # sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
@@ -86,29 +69,50 @@ jobs:
   #         name: android
   #         path: screenshots/
 
-  web:
-    name: Chrome testing
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download Chrome
-        uses: nanasess/setup-chromedriver@v2
-      - name: Run Chrome
-        run: chromedriver --port=4444 &
-      - name: Install flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - name: Patch flutter #PR: https://github.com/flutter/flutter/pull/160678
-        run: |
-          cd ${{ env.FLUTTER_ROOT }}
-          git apply ~/work/haku-ci/haku-ci/flutter.patch
-          cd packages/flutter_tools && flutter pub get --no-example
-      - name: == Integraion tests ==
-        run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
-      - name: Upload screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: web
-          path: screenshots/
+  # web:
+  #   name: Chrome testing
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
+  #     - name: Download Chrome
+  #       uses: nanasess/setup-chromedriver@v2
+  #     - name: Run Chrome
+  #       run: chromedriver --port=4444 &
+  #     - name: Install flutter
+  #       uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #         cache: true
+  #     - name: Patch flutter #https://github.com/flutter/flutter/pull/160678
+  #       run: |
+  #         cd ${{ env.FLUTTER_ROOT }}
+  #         git apply ~/work/haku-ci/haku-ci/flutter.patch
+  #         cd packages/flutter_tools && flutter pub get --no-example
+  #     - name: == Integraion tests ==
+  #       run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
+  #     - name: Upload screenshots
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: web
+  #         path: screenshots/
+
+  # diff:
+  #   name: Diff artifacts
+  #   runs-on: ubuntu-latest
+  #   needs: [web, ios]
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
+  #     - name: Download iOS Artifacts
+  #       uses: actions/download-artifact@v4
+  #       with:
+  #         name: ios
+  #         path: screenshots/ios
+  #     - name: Download Web Artifacts
+  #       uses: actions/download-artifact@v4
+  #       with:
+  #         name: web
+  #         path: screenshots/web
+  #     - name: Run Flutter Tests
+  #       run: flutter test
