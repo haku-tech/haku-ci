@@ -9,93 +9,93 @@ on:
       - 'docs/**'
 
 jobs:
-  # ios:
-  #   name: iOS testing
-  #   runs-on: macos-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #     - name: Install emulator
-  #       uses: futureware-tech/simulator-action@v4
-  #       with:
-  #         model: 'iPhone 15'
-  #     - name: Install flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #         cache: true
-  #     - name: == Integraion tests ==
-  #       run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
-  #     - name: Upload screenshots
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: ios
-  #         path: screenshots/
+  ios:
+    name: iOS testing
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install emulator
+        uses: futureware-tech/simulator-action@v4
+        with:
+          model: 'iPhone 15'
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: == Integraion tests ==
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: screenshots/
 
-  # android:
-  #   name: Android testing
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #     - name: Install flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #         cache: true
-  #     - name: Enable linux KVM
-  #       run: |
-  #         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-  #         sudo udevadm control --reload-rules
-  #         sudo udevadm trigger --name-match=kvm
-  #         npm i @actions/core
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: latest
-  #     - name: == Integraion tests ==
-  #       uses: munrocket/resizable-android-emulator@v0
-  #       with:
-  #         api-level: 21
-  #         profile: pixel_6
-  #         emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
-  #         # issue: https://github.com/ReactiveCircus/android-emulator-runner/issues/200
-  #         # sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
-  #         # sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
-  #         # sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
-  #         script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
-  #     - name: Upload screenshots
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: android
-  #         path: screenshots/
+  android:
+    name: Android testing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Enable linux KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          npm i @actions/core
+      - uses: actions/setup-node@v4
+        with:
+          node-version: latest
+      - name: == Integraion tests ==
+        uses: ReactiveCircus/android-emulator-runner@v4
+        with:
+          api-level: 21
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
+          # pre-emulator-launch-script: | #https://github.com/ReactiveCircus/android-emulator-runner/pull/439
+          #   sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
+          #   sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
+          #   sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: screenshots/
 
-  # web:
-  #   name: Chrome testing
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #     - name: Download Chrome
-  #       uses: nanasess/setup-chromedriver@v2
-  #     - name: Run Chrome
-  #       run: chromedriver --port=4444 &
-  #     - name: Install flutter
-  #       uses: subosito/flutter-action@v2
-  #       with:
-  #         channel: stable
-  #         cache: true
-  #     - name: Patch flutter #https://github.com/flutter/flutter/pull/160678
-  #       run: |
-  #         cd ${{ env.FLUTTER_ROOT }}
-  #         git apply ~/work/haku-ci/haku-ci/flutter.patch
-  #         cd packages/flutter_tools && flutter pub get --no-example
-  #     - name: == Integraion tests ==
-  #       run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
-  #     - name: Upload screenshots
-  #       uses: actions/upload-artifact@v4
-  #       with:
-  #         name: web
-  #         path: screenshots/
+  web:
+    name: Chrome testing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download Chrome
+        uses: nanasess/setup-chromedriver@v2
+      - name: Run Chrome
+        run: chromedriver --port=4444 &
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Patch flutter #https://github.com/flutter/flutter/pull/160678
+        run: |
+          cd ${{ env.FLUTTER_ROOT }}
+          git apply ~/work/haku-ci/haku-ci/flutter.patch
+          cd packages/flutter_tools && flutter pub get --no-example
+      - name: == Integraion tests ==
+        run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: screenshots/
 
   # diff:
   #   name: Diff artifacts
