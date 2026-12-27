@@ -24,5 +24,5 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 npx chromedriver --port=4444 &
 
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server  --browser-dimension=402x874@3
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server  --browser-dimension=393x852@3
 ```

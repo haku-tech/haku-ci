@@ -19,7 +19,7 @@ jobs:
         id: simulator
         uses: futureware-tech/simulator-action@v6
         with:
-          model: 'iPhone 17'
+          model: 'iPhone 16'
           wait_for_boot: true
       - name: Install flutter
         uses: subosito/flutter-action@v2
@@ -27,12 +27,14 @@ jobs:
           channel: stable
           cache: true
       - name: == Integration tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d "${{ steps.simulator.outputs.udid }}"
+        run: |
+          flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d "${{ steps.simulator.outputs.udid }}"
+          sips -z 852 393 screenshots/ios.png
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         with:
           name: ios
-          path: screenshots/
+          path: screenshots/ios.png
 
   android:
     name: Android testing
@@ -65,14 +67,14 @@ jobs:
           emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
           pre-emulator-launch-script: | #https://github.com/ReactiveCircus/android-emulator-runner/pull/439
             sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
-            sed -i 's/hw.lcd.height=.*/hw.lcd.height=2622/' ~/.android/avd/test.avd/config.ini
-            sed -i 's/hw.lcd.width=.*/hw.lcd.width=1206/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         with:
           name: android
-          path: screenshots/
+          path: screenshots/android.png
 
   web:
     name: Chrome testing
@@ -90,12 +92,12 @@ jobs:
           channel: stable
           cache: true
       - name: == Integration tests ==
-        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=402x874@1
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         with:
           name: web
-          path: screenshots/
+          path: screenshots/web.png
 
   diff:
     name: Diff artifacts
