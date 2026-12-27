@@ -19,7 +19,7 @@ jobs:
         id: simulator
         uses: futureware-tech/simulator-action@v6
         with:
-          model: 'iPhone 16'
+          model: 'iPhone 17'
           wait_for_boot: true
       - name: Install flutter
         uses: subosito/flutter-action@v2
@@ -65,10 +65,10 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
-          pre-emulator-launch-script: | #https://github.com/ReactiveCircus/android-emulator-runner/pull/439
+          pre-emulator-launch-script: |
             sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
-            sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
-            sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.height=.*/hw.lcd.height=852/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.width=.*/hw.lcd.width=393/' ~/.android/avd/test.avd/config.ini
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
@@ -116,15 +116,15 @@ jobs:
         with:
           name: ios
           path: screenshots/ios
-      - name: Download Web Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: web
-          path: screenshots/web
       - name: Download Android Artifacts
         uses: actions/download-artifact@v8
         with:
           name: android
           path: screenshots/android
+      - name: Download Web Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: screenshots/web
       - name: Run Flutter Tests
         run: flutter test
