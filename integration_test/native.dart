@@ -18,9 +18,11 @@ void main() {
       await tester.pumpAndSettle();           // first frame
     }
     
-    await tester.pump(Duration(seconds: Platform.isAndroid ? 40 : 20)); // download timeout
+    for (int i = 0; i < 40; i++) {
+      await tester.pump(const Duration(seconds: 1)); // download timeout
+    }
     await tester.pumpAndSettle();             // push frame
-    await tester.pump(Duration(seconds: 2));  // rendering timeout
+    await tester.pump(const Duration(seconds: 4)); // rendering timeout
 
     if (Platform.isAndroid) {
       await binding.takeScreenshot('android');

@@ -66,7 +66,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
           pre-emulator-launch-script: |
-            sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.density=.*/hw.lcd.density=160/' ~/.android/avd/test.avd/config.ini
             sed -i 's/hw.lcd.height=.*/hw.lcd.height=852/' ~/.android/avd/test.avd/config.ini
             sed -i 's/hw.lcd.width=.*/hw.lcd.width=393/' ~/.android/avd/test.avd/config.ini
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
