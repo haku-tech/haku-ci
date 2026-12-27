@@ -3,7 +3,7 @@
 ## Roadmap
 
 - [x] diff comparator
-- [x] emulators
+- [x] iOS/Android/Web emulators
 - [x] screenshot maker
 - [x] same rendered image
 - [x] fix web resize (https://github.com/flutter/flutter/issues/136109)

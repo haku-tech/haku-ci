@@ -24,7 +24,7 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: == Integraion tests ==
+      - name: == Integration tests ==
         run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d 'iPhone 15'
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
@@ -48,20 +48,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          npm i @actions/core
-      - uses: actions/setup-node@v4
-        with:
-          node-version: latest
-      - name: == Integraion tests ==
-        uses: ReactiveCircus/android-emulator-runner@v4
+      - name: == Integration tests ==
+        uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 21
           profile: pixel_6
           emulator-options: -no-snapshot-save -gpu swiftshader_indirect -no-window -noaudio -no-boot-anim -camera-back none
-          # pre-emulator-launch-script: | #https://github.com/ReactiveCircus/android-emulator-runner/pull/439
-          #   sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
-          #   sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
-          #   sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
+          pre-emulator-launch-script: | #https://github.com/ReactiveCircus/android-emulator-runner/pull/439
+            sed -i 's/hw.lcd.density=.*/hw.lcd.density=460/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.height=.*/hw.lcd.height=2556/' ~/.android/avd/test.avd/config.ini
+            sed -i 's/hw.lcd.width=.*/hw.lcd.width=1179/' ~/.android/avd/test.avd/config.ini
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d emulator
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
@@ -84,35 +80,40 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Patch flutter #https://github.com/flutter/flutter/pull/160678
-        run: |
-          cd ${{ env.FLUTTER_ROOT }}
-          git apply ~/work/haku-ci/haku-ci/flutter.patch
-          cd packages/flutter_tools && flutter pub get --no-example
-      - name: == Integraion tests ==
-        run: flutter-dev drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
+      - name: == Integration tests ==
+        run: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/test.dart -d web-server --browser-dimension=393x852@1
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
           name: web
           path: screenshots/
 
-  # diff:
-  #   name: Diff artifacts
-  #   runs-on: ubuntu-latest
-  #   needs: [web, ios]
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@v4
-  #     - name: Download iOS Artifacts
-  #       uses: actions/download-artifact@v4
-  #       with:
-  #         name: ios
-  #         path: screenshots/ios
-  #     - name: Download Web Artifacts
-  #       uses: actions/download-artifact@v4
-  #       with:
-  #         name: web
-  #         path: screenshots/web
-  #     - name: Run Flutter Tests
-  #       run: flutter test
+  diff:
+    name: Diff artifacts
+    runs-on: ubuntu-latest
+    needs: [web, ios, android]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Download iOS Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ios
+          path: screenshots/ios
+      - name: Download Web Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: screenshots/web
+      - name: Download Android Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: screenshots/android
+      - name: Run Flutter Tests
+        run: flutter test

@@ -1,30 +1,59 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pixelmatch/utils.dart';
 
 import 'package:example/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('App renders 3D viewers smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Flutter 3D Controller Example'), findsOneWidget);
+    expect(find.byType(Flutter3DViewer), findsNWidgets(2));
+    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Screenshot artifacts match across platforms', () async {
+    final iosFile = File('screenshots/ios/ios.png');
+    final webFile = File('screenshots/web/web.png');
+    final androidFile = File('screenshots/android/android.png');
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final files = [iosFile, webFile, androidFile];
+    final allExist = files.every((f) => f.existsSync());
+
+    if (!allExist) {
+      if (Platform.environment.containsKey('CI')) {
+        final missing = files
+            .where((f) => !f.existsSync())
+            .map((f) => f.path)
+            .join(', ');
+        fail('Missing CI screenshot artifacts: $missing');
+      }
+      return;
+    }
+
+    final webImg = await readPng(webFile.path);
+    var iosImg = await readPng(iosFile.path);
+    var androidImg = await readPng(androidFile.path);
+
+    if (iosImg.width != webImg.width || iosImg.height != webImg.height) {
+      iosImg = await resizeImage(iosImg, webImg.width, webImg.height);
+    }
+    if (androidImg.width != webImg.width || androidImg.height != webImg.height) {
+      androidImg = await resizeImage(androidImg, webImg.width, webImg.height);
+    }
+
+    final (iosWebDiff, _) = await imgPixelmatch(iosImg, webImg, {
+      'threshold': 0.1,
+    });
+    final (androidWebDiff, _) = await imgPixelmatch(androidImg, webImg, {
+      'threshold': 0.1,
+    });
+
+    expect(iosWebDiff, lessThan(0.05));
+    expect(androidWebDiff, lessThan(0.05));
   });
 }

@@ -10,7 +10,7 @@ class ExampleApp extends StatefulWidget {
   const ExampleApp({super.key});
 
   @override
-  _MyAppState createState() => _MyAppState();
+  State<ExampleApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<ExampleApp> {
@@ -35,7 +35,7 @@ class FlutterGfx extends StatefulWidget {
   const FlutterGfx({super.key});
 
   @override
-  _FlutterGfxState createState() => _FlutterGfxState();
+  State<FlutterGfx> createState() => _FlutterGfxState();
 }
 
 class _FlutterGfxState extends State<FlutterGfx> {
