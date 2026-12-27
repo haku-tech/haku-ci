@@ -11,29 +11,27 @@ void main() {
 
   testWidgets('want screenshot', (WidgetTester tester) async {
     app.main();
-    
+
     if (Platform.isAndroid) {
-      await binding.convertFlutterSurfaceToImage();
+      await tester.pump();
     } else {
       await tester.pumpAndSettle();           // first frame
     }
-    
-    for (int i = 0; i < 40; i++) {
-      await tester.pump(const Duration(seconds: 1)); // download timeout
+
+    await tester.pump(Duration(seconds: Platform.isAndroid ? 40 : 30)); // download timeout
+    if (!Platform.isAndroid) {
+      await tester.pumpAndSettle();           // push frame
     }
-    await tester.pumpAndSettle();             // push frame
     await tester.pump(const Duration(seconds: 4)); // rendering timeout
 
     if (Platform.isAndroid) {
+      await binding.convertFlutterSurfaceToImage();
+      await tester.pump();
       await binding.takeScreenshot('android');
-    } else if (Platform.isIOS){
+    } else if (Platform.isIOS) {
       await binding.takeScreenshot('ios');
     } else {
       await binding.takeScreenshot('PC');
-    }
-    
-    if (Platform.isAndroid) {
-      await tester.pump(Duration(seconds: 1));
     }
   });
 
